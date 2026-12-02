@@ -12,10 +12,7 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Navigation", targets: ["Navigation"]),
-
-        .library(name: "Navigation Foundation Integration", targets: ["Navigation Foundation Integration"]),
-        .library(name: "Navigation Test Support", targets: ["Navigation Test Support"]),
+        .library(name: "Navigation", targets: ["Navigation"])
     ],
     dependencies: [
         .package(
@@ -32,26 +29,10 @@ let package = Package(
             path: "Sources/Navigation"
         ),
 
-        .target(
-            name: "Navigation Foundation Integration",
-            dependencies: [
-                .target(name: "Navigation")
-            ],
-            path: "Sources/Navigation Foundation Integration"
-        ),
-        .target(
-            name: "Navigation Test Support",
-            dependencies: [
-                .target(name: "Navigation")
-            ],
-            path: "Tests/Support"
-        ),
         .testTarget(
             name: "Navigation Tests",
             dependencies: [
-                .target(name: "Navigation"),
-                .target(name: "Navigation Test Support"),
-                .target(name: "Navigation Foundation Integration"),
+                .target(name: "Navigation")
             ],
             path: "Tests/Navigation Tests"
         ),
