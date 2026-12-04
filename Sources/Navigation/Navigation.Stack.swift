@@ -76,11 +76,11 @@ extension Navigation.Stack: Swift.RandomAccessCollection {
 
     public typealias Index = Int
 
-    public var startIndex: Int { placed.startIndex }
+    public var startIndex: Index { placed.startIndex }
 
-    public var endIndex: Int { placed.endIndex }
+    public var endIndex: Index { placed.endIndex }
 
-    public subscript(position: Int) -> Navigation.Destination<Value> {
+    public subscript(position: Index) -> Navigation.Destination<Value> {
         placed[position]
     }
 }

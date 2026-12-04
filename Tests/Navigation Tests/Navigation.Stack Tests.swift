@@ -1,24 +1,28 @@
 import Navigation
 import Testing
 
-@Suite struct `Navigation stacks preserve ordered placements with unique identities` {
+enum `Navigation.Stack Tests` {}
 
-    enum Screen: Sendable, Hashable {
-        case list
-        case detail(Int)
-        case edit
-    }
+extension `Navigation.Stack Tests` {
+    @Suite struct `Navigation stacks preserve ordered placements with unique identities` {
 
-    struct Placer {
-        var source = Navigation.Source()
+        enum Screen: Sendable, Hashable {
+            case list
+            case detail(Int)
+            case edit
+        }
 
-        mutating func callAsFunction(_ screen: Screen) -> Navigation.Destination<Screen> {
-            Navigation.Destination(identity: source.mint(), value: screen)
+        struct Placer {
+            var source = Navigation.Source()
+
+            mutating func callAsFunction(_ screen: Screen) -> Navigation.Destination<Screen> {
+                Navigation.Destination(identity: source.mint(), value: screen)
+            }
         }
     }
 }
 
-extension `Navigation stacks preserve ordered placements with unique identities` {
+extension `Navigation.Stack Tests`.`Navigation stacks preserve ordered placements with unique identities` {
     @Suite struct `Navigation stack operations preserve placement order and structural equality` {}
 
     @Suite struct `Navigation stack failures preserve state and reject duplicate or absent identities` {}
@@ -26,9 +30,9 @@ extension `Navigation stacks preserve ordered placements with unique identities`
     @Suite struct `No navigation stack integration cases are defined` {}
 }
 
-extension `Navigation stacks preserve ordered placements with unique identities`.`Navigation stack operations preserve placement order and structural equality` {
-    typealias Screen = `Navigation stacks preserve ordered placements with unique identities`.Screen
-    typealias Placer = `Navigation stacks preserve ordered placements with unique identities`.Placer
+extension `Navigation.Stack Tests`.`Navigation stacks preserve ordered placements with unique identities`.`Navigation stack operations preserve placement order and structural equality` {
+    typealias Screen = `Navigation.Stack Tests`.`Navigation stacks preserve ordered placements with unique identities`.Screen
+    typealias Placer = `Navigation.Stack Tests`.`Navigation stacks preserve ordered placements with unique identities`.Placer
 
     @Test func `a new stack holds nothing`() {
         let stack = Navigation.Stack<Screen>()
@@ -142,9 +146,9 @@ extension `Navigation stacks preserve ordered placements with unique identities`
     }
 }
 
-extension `Navigation stacks preserve ordered placements with unique identities`.`Navigation stack failures preserve state and reject duplicate or absent identities` {
-    typealias Screen = `Navigation stacks preserve ordered placements with unique identities`.Screen
-    typealias Placer = `Navigation stacks preserve ordered placements with unique identities`.Placer
+extension `Navigation.Stack Tests`.`Navigation stacks preserve ordered placements with unique identities`.`Navigation stack failures preserve state and reject duplicate or absent identities` {
+    typealias Screen = `Navigation.Stack Tests`.`Navigation stacks preserve ordered placements with unique identities`.Screen
+    typealias Placer = `Navigation.Stack Tests`.`Navigation stacks preserve ordered placements with unique identities`.Placer
 
     @Test func `popping an empty stack returns nothing`() {
         var stack = Navigation.Stack<Screen>()
