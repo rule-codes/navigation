@@ -1,9 +1,0 @@
-description: "Navigation-state algebra for Swift — identified destination placement, ordered stacks, and shell-independent presentation, Foundation-free and Embedded-deployable."
-topics:
-  - primitives
-  - navigation
-  - state
-homepage: "https://rule.codes"
-readme:
-  family: E
-class: atom
