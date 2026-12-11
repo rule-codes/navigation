@@ -1,6 +1,6 @@
 extension Navigation.Presentation {
 
-    public enum Mode: Sendable, Hashable, CaseIterable {
+    @frozen public enum Mode: Sendable, Hashable, CaseIterable {
 
         case modal
 

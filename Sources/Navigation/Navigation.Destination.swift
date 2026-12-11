@@ -1,6 +1,6 @@
 extension Navigation {
 
-    public struct Destination<Value> {
+    @frozen public struct Destination<Value> {
 
         public let identity: Navigation.Identity
 

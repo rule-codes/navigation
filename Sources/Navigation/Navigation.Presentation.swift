@@ -1,6 +1,6 @@
 extension Navigation {
 
-    public struct Presentation: Sendable, Hashable {
+    @frozen public struct Presentation: Sendable, Hashable {
 
         public var mode: Navigation.Presentation.Mode
 

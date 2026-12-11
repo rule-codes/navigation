@@ -1,6 +1,6 @@
 extension Navigation {
 
-    public struct Stack<Value> {
+    @frozen public struct Stack<Value> {
 
         var placed: [Navigation.Destination<Value>]
 
