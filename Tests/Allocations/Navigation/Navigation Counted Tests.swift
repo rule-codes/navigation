@@ -1,0 +1,81 @@
+#if (os(macOS) || os(Linux)) && !DEBUG
+    import Benchmark
+    import Navigation
+    import Testing
+
+    extension Allocations {
+        static let first = Navigation.Destination(identity: Navigation.Identity(1), value: 1)
+        static let second = Navigation.Destination(identity: Navigation.Identity(2), value: 2)
+        static let held: Navigation.Stack<Int> = {
+            var stack = Navigation.Stack<Int>()
+            try? stack.push(Self.first)
+            return stack
+        }()
+
+        @Test
+        func `Navigation.Destination.init(identity:value:)`() {
+            Self.record("Navigation.Destination.init(identity:value:)", expected: 0) {
+                Benchmark.consume(Navigation.Destination(identity: Navigation.Identity(3), value: 3))
+            }
+        }
+
+        @Test
+        func `Navigation.Source.init(next:)`() {
+            Self.record("Navigation.Source.init(next:)", expected: 0) {
+                Benchmark.consume(Navigation.Source(next: Navigation.Identity(3)))
+            }
+        }
+
+        @Test
+        func `Navigation.Stack.init(_:)`() {
+            Self.record("Navigation.Stack.init(_:)", expected: 1) {
+                Benchmark.consume(try? Navigation.Stack(CollectionOfOne(Self.first)))
+            }
+        }
+
+        @Test
+        func `Navigation.Stack.contains(_:)`() {
+            Self.record("Navigation.Stack.contains(_:)", expected: 0) {
+                Benchmark.consume(Self.held.contains(Navigation.Identity(1)))
+            }
+        }
+
+        @Test
+        func `Navigation.Stack.destination(_:)`() {
+            Self.record("Navigation.Stack.destination(_:)", expected: 0) {
+                Benchmark.consume(Self.held.destination(Navigation.Identity(1)))
+            }
+        }
+
+        @Test
+        func `Navigation.Stack.subscript(_:)`() {
+            Self.record("Navigation.Stack.subscript(_:)", expected: 0) {
+                Benchmark.consume(Self.held[Self.held.startIndex])
+            }
+        }
+
+        @Test
+        func `Navigation.Stack.push(_:)`() {
+            var stack = Navigation.Stack<Int>()
+            try? stack.push(Self.first)
+            _ = stack.pop()
+            Self.record("Navigation.Stack.push(_:)", expected: 0) {
+                try? stack.push(Self.first)
+                Benchmark.consume(stack.pop())
+            }
+        }
+
+        @Test
+        func `Navigation.Stack.pop(to:)`() {
+            var stack = Navigation.Stack<Int>()
+            try? stack.push(Self.first)
+            try? stack.push(Self.second)
+            _ = stack.pop()
+            Self.record("Navigation.Stack.pop(to:)", expected: 0) {
+                try? stack.push(Self.second)
+                try? stack.pop(to: Navigation.Identity(1))
+                Benchmark.consume(stack.top)
+            }
+        }
+    }
+#endif

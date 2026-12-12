@@ -37,7 +37,12 @@ extension Navigation.Stack {
     }
 
     func position(of identity: Navigation.Identity) -> Int? {
-        placed.firstIndex { $0.identity == identity }
+        var index = placed.startIndex
+        while index < placed.endIndex {
+            if placed[index].identity == identity { return index }
+            index += 1
+        }
+        return nil
     }
 }
 
