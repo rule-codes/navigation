@@ -8,7 +8,7 @@
         static let second = Navigation.Destination(identity: Navigation.Identity(2), value: 2)
         static let held: Navigation.Stack<Int> = {
             var stack = Navigation.Stack<Int>()
-            try? stack.push(Self.first)
+            do { try stack.push(Self.first) } catch {}
             return stack
         }()
 
@@ -29,7 +29,7 @@
         @Test
         func `Navigation.Stack.init(_:)`() {
             Self.record("Navigation.Stack.init(_:)", expected: 1) {
-                Benchmark.consume(try? Navigation.Stack(CollectionOfOne(Self.first)))
+                do { Benchmark.consume(try Navigation.Stack(CollectionOfOne(Self.first))) } catch {}
             }
         }
 
@@ -57,10 +57,10 @@
         @Test
         func `Navigation.Stack.push(_:)`() {
             var stack = Navigation.Stack<Int>()
-            try? stack.push(Self.first)
+            do { try stack.push(Self.first) } catch {}
             _ = stack.pop()
             Self.record("Navigation.Stack.push(_:)", expected: 0) {
-                try? stack.push(Self.first)
+                do { try stack.push(Self.first) } catch {}
                 Benchmark.consume(stack.pop())
             }
         }
@@ -68,12 +68,12 @@
         @Test
         func `Navigation.Stack.pop(to:)`() {
             var stack = Navigation.Stack<Int>()
-            try? stack.push(Self.first)
-            try? stack.push(Self.second)
+            do { try stack.push(Self.first) } catch {}
+            do { try stack.push(Self.second) } catch {}
             _ = stack.pop()
             Self.record("Navigation.Stack.pop(to:)", expected: 0) {
-                try? stack.push(Self.second)
-                try? stack.pop(to: Navigation.Identity(1))
+                do { try stack.push(Self.second) } catch {}
+                do { try stack.pop(to: Navigation.Identity(1)) } catch {}
                 Benchmark.consume(stack.top)
             }
         }
