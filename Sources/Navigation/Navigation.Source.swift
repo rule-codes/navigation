@@ -2,7 +2,7 @@ public import Tagged
 
 extension Navigation {
 
-    @frozen public struct Source: Sendable, Hashable {
+    @frozen public struct Source: Hashable {
 
         public private(set) var next: Navigation.Identity
 

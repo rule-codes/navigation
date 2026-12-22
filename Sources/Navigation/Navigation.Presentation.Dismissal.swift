@@ -1,6 +1,6 @@
 extension Navigation.Presentation {
 
-    @frozen public enum Dismissal: Sendable, Hashable, CaseIterable {
+    @frozen public enum Dismissal: Hashable, CaseIterable {
 
         case user
 
