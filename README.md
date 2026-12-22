@@ -4,6 +4,13 @@ Use this package to model where a user is in an app as plain values, with no UI 
 
 Class: atom.
 
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/navigation", branch: "main")`
+- `.product(name: "Navigation", package: "navigation")`
+
 ## Products
 
 - `Navigation` (library)
