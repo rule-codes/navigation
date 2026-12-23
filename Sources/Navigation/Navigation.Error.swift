@@ -6,6 +6,8 @@ extension Navigation {
 
         case duplicate(Navigation.Identity)
 
+        case vacant(Int)
+
         case occupied(Navigation.Presentation.Mode)
     }
 }

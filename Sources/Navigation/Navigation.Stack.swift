@@ -57,6 +57,19 @@ extension Navigation.Stack {
         placed.append(destination)
     }
 
+    @discardableResult
+    public mutating func push(
+        _ value: Value,
+        from source: inout Navigation.Source
+    ) -> Navigation.Identity {
+        var identity = source.mint()
+        while contains(identity) {
+            identity = source.mint()
+        }
+        placed.append(Navigation.Destination(identity: identity, value: value))
+        return identity
+    }
+
     public mutating func pop() -> Navigation.Destination<Value>? {
         placed.popLast()
     }
@@ -66,6 +79,55 @@ extension Navigation.Stack {
             throw Navigation.Error.unknown(identity)
         }
         placed.removeSubrange(placed.index(after: position)...)
+    }
+
+    @discardableResult
+    public mutating func pop(
+        through identity: Navigation.Identity
+    ) throws(Navigation.Error) -> [Navigation.Destination<Value>] {
+        guard let position = position(of: identity) else {
+            throw Navigation.Error.unknown(identity)
+        }
+        let popped: [Navigation.Destination<Value>] = Array(placed[position...])
+        placed.removeSubrange(position...)
+        return popped
+    }
+}
+
+extension Navigation.Stack {
+
+    public mutating func modify<Output>(
+        _ identity: Navigation.Identity,
+        _ change: (inout Value) -> Output
+    ) throws(Navigation.Error) -> Output {
+        guard let position = position(of: identity) else {
+            throw Navigation.Error.unknown(identity)
+        }
+        return change(&placed[position].value)
+    }
+
+    public mutating func modify<Output>(
+        at position: Index,
+        _ change: (inout Value) -> Output
+    ) throws(Navigation.Error) -> Output {
+        guard placed.indices.contains(position) else {
+            throw Navigation.Error.vacant(position)
+        }
+        return change(&placed[position].value)
+    }
+
+    @discardableResult
+    public mutating func replace(
+        _ destinations: some Swift.Sequence<Navigation.Destination<Value>>
+    ) throws(Navigation.Error) -> Navigation.Stack<Value>.Change {
+        let next = try Self(destinations)
+        let change = Change(
+            left: placed.filter { !next.contains($0.identity) },
+            stayed: next.placed.filter { contains($0.identity) },
+            came: next.placed.filter { !contains($0.identity) }
+        )
+        self = next
+        return change
     }
 }
 
