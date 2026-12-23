@@ -7,5 +7,7 @@ extension Navigation {
         case duplicate(Navigation.Identity)
 
         case occupied(Navigation.Presentation.Mode)
+
+        case repeated(Navigation.Role)
     }
 }

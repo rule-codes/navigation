@@ -77,5 +77,44 @@
                 Benchmark.consume(stack.top)
             }
         }
+
+        static let buttons: [Navigation.Dialog<Int, Int>.Button] = [
+            Navigation.Dialog.Button(1, answer: 1), Navigation.Dialog.Button(2, role: .cancel),
+        ]
+        static let dialog: Navigation.Dialog<Int, Int>? = {
+            do throws(Navigation.Error) {
+                return try Navigation.Dialog(.alert, title: 0, buttons: Self.buttons)
+            } catch {
+                return nil
+            }
+        }()
+
+        @Test
+        func `Navigation.Dialog.init(_:title:message:buttons:)`() {
+            Self.record("Navigation.Dialog.init(_:title:message:buttons:)", expected: 0) {
+                do { Benchmark.consume(try Navigation.Dialog(.alert, title: 0, buttons: Self.buttons)) } catch {}
+            }
+        }
+
+        @Test
+        func `Navigation.Dialog.map(_:)`() {
+            Self.record("Navigation.Dialog.map(_:)", expected: 1) {
+                Benchmark.consume(Self.dialog?.map { $0 + 1 })
+            }
+        }
+
+        @Test
+        func `Navigation.Dialog.Button.init(_:role:answer:)`() {
+            Self.record("Navigation.Dialog.Button.init(_:role:answer:)", expected: 0) {
+                Benchmark.consume(Navigation.Dialog.Button(1, role: .cancel, answer: 1))
+            }
+        }
+
+        @Test
+        func `Navigation.Dialog.Button.map(_:)`() {
+            Self.record("Navigation.Dialog.Button.map(_:)", expected: 0) {
+                Benchmark.consume(Self.buttons[0].map { $0 + 1 })
+            }
+        }
     }
 #endif
