@@ -66,6 +66,18 @@
         }
 
         @Test
+        func `Navigation.Stack.push(_:from:)`() {
+            var stack = Navigation.Stack<Int>()
+            var source = Navigation.Source()
+            stack.push(1, from: &source)
+            _ = stack.pop()
+            Self.record("Navigation.Stack.push(_:from:)", expected: 0) {
+                Benchmark.consume(stack.push(2, from: &source))
+                Benchmark.consume(stack.pop())
+            }
+        }
+
+        @Test
         func `Navigation.Stack.pop(to:)`() {
             var stack = Navigation.Stack<Int>()
             do { try stack.push(Self.first) } catch {}
