@@ -1,6 +1,6 @@
 public import Tagged
 
-@frozen public enum Navigation {}
+public enum Navigation {}
 
 extension Navigation {
 
