@@ -18,9 +18,11 @@ extension Navigation.Source {
         self.init(next: Navigation.Identity(0))
     }
 
-    public mutating func mint() -> Navigation.Identity {
+    public mutating func mint() throws(Navigation.Error) -> Navigation.Identity {
         let minted = next
-        next = Navigation.Identity(minted.underlying + 1)
+        let (following, overflows) = minted.underlying.addingReportingOverflow(1)
+        guard !overflows else { throw Navigation.Error.exhausted }
+        next = Navigation.Identity(following)
         return minted
     }
 }

@@ -29,18 +29,15 @@ extension Navigation.Stack {
     }
 
     public func contains(_ identity: Navigation.Identity) -> Bool {
-        position(of: identity) != nil
+        for destination in placed where destination.identity == identity {
+            return true
+        }
+        return false
     }
 
     public func destination(_ identity: Navigation.Identity) -> Navigation.Destination<Value>? {
-        position(of: identity).map { placed[$0] }
-    }
-
-    func position(of identity: Navigation.Identity) -> Int? {
-        var index = placed.startIndex
-        while index < placed.endIndex {
-            if placed[index].identity == identity { return index }
-            index += 1
+        for destination in placed where destination.identity == identity {
+            return destination
         }
         return nil
     }
@@ -61,10 +58,10 @@ extension Navigation.Stack {
     public mutating func push(
         _ value: Value,
         from source: inout Navigation.Source
-    ) -> Navigation.Identity {
-        var identity = source.mint()
+    ) throws(Navigation.Error) -> Navigation.Identity {
+        var identity = try source.mint()
         while contains(identity) {
-            identity = source.mint()
+            identity = try source.mint()
         }
         placed.append(Navigation.Destination(identity: identity, value: value))
         return identity
@@ -75,22 +72,32 @@ extension Navigation.Stack {
     }
 
     public mutating func pop(to identity: Navigation.Identity) throws(Navigation.Error) {
-        guard let position = position(of: identity) else {
-            throw Navigation.Error.unknown(identity)
+        var position = 0
+        while position < placed.count {
+            let found = placed[position].identity == identity
+            position += 1
+            if found {
+                placed.removeLast(placed.count - position)
+                return
+            }
         }
-        placed.removeSubrange(placed.index(after: position)...)
+        throw Navigation.Error.unknown(identity)
     }
 
     @discardableResult
     public mutating func pop(
         through identity: Navigation.Identity
     ) throws(Navigation.Error) -> [Navigation.Destination<Value>] {
-        guard let position = position(of: identity) else {
-            throw Navigation.Error.unknown(identity)
+        var position = 0
+        while position < placed.count {
+            if placed[position].identity == identity {
+                let popped = Array(placed[position...])
+                placed.removeLast(popped.count)
+                return popped
+            }
+            position += 1
         }
-        let popped: [Navigation.Destination<Value>] = Array(placed[position...])
-        placed.removeSubrange(position...)
-        return popped
+        throw Navigation.Error.unknown(identity)
     }
 }
 
@@ -100,17 +107,21 @@ extension Navigation.Stack {
         _ identity: Navigation.Identity,
         _ change: (inout Value) -> Output
     ) throws(Navigation.Error) -> Output {
-        guard let position = position(of: identity) else {
-            throw Navigation.Error.unknown(identity)
+        var position = 0
+        while position < placed.count {
+            if placed[position].identity == identity {
+                return change(&placed[position].value)
+            }
+            position += 1
         }
-        return change(&placed[position].value)
+        throw Navigation.Error.unknown(identity)
     }
 
     public mutating func modify<Output>(
         at position: Index,
         _ change: (inout Value) -> Output
     ) throws(Navigation.Error) -> Output {
-        guard placed.indices.contains(position) else {
+        guard position >= 0, position < placed.count else {
             throw Navigation.Error.vacant(position)
         }
         return change(&placed[position].value)
@@ -121,13 +132,17 @@ extension Navigation.Stack {
         _ destinations: some Swift.Sequence<Navigation.Destination<Value>>
     ) throws(Navigation.Error) -> Navigation.Stack<Value>.Change {
         let next = try Self(destinations)
-        let change = Change(
-            left: placed.filter { !next.contains($0.identity) },
-            stayed: next.placed.filter { contains($0.identity) },
-            came: next.placed.filter { !contains($0.identity) }
-        )
+        var left: [Element] = []
+        for destination in placed where !next.contains(destination.identity) {
+            left.append(destination)
+        }
+        var stayed: [Element] = []
+        var came: [Element] = []
+        for destination in next.placed {
+            if contains(destination.identity) { stayed.append(destination) } else { came.append(destination) }
+        }
         self = next
-        return change
+        return Change(left: left, stayed: stayed, came: came)
     }
 }
 

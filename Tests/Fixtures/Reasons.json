@@ -1,0 +1,23 @@
+[
+  {
+    "place": "Sources/Navigation/Navigation.Stack.swift subscript index",
+    "digest": "5e2db288edb04d2d-eb0f842b942c3afd",
+    "claim": "precondition",
+    "reason": "Swift.Collection fixes this subscript: it can neither throw nor return an optional, so a position outside startIndex..<endIndex stops the program. modify(at:_:) takes any position and throws vacant.",
+    "writer": 9819
+  },
+  {
+    "place": "Sources/Navigation/Navigation.Stack.swift pop precondition",
+    "digest": "426787550072dfc4-33c32bd767f4404c",
+    "claim": "safe",
+    "reason": "The loop condition position < placed.count held just before the one step position += 1, and nothing changes placed between them. So position is at least 1 and at most placed.count here, and placed.count - position is at least 0 and less than placed.count.",
+    "writer": 9819
+  },
+  {
+    "place": "Sources/Navigation/Navigation.Stack.swift pop precondition",
+    "digest": "1b9ba1d1a9099b61-59e7ab939033c35d",
+    "claim": "safe",
+    "reason": "popped is made on the line above from placed[position...], a part of placed, and placed does not change between the two lines. So popped.count is at most placed.count.",
+    "writer": 9819
+  }
+]

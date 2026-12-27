@@ -15,8 +15,8 @@ extension `Navigation.Stack Tests` {
         struct Placer {
             var source = Navigation.Source()
 
-            mutating func callAsFunction(_ screen: Screen) -> Navigation.Destination<Screen> {
-                Navigation.Destination(identity: source.mint(), value: screen)
+            mutating func callAsFunction(_ screen: Screen) throws(Navigation.Error) -> Navigation.Destination<Screen> {
+                Navigation.Destination(identity: try source.mint(), value: screen)
             }
         }
     }
@@ -58,7 +58,7 @@ extension `Navigation.Stack Tests`.`Navigation stacks preserve ordered placement
         var place = Placer()
         var stack = Navigation.Stack<Screen>()
         try stack.push(place(.list))
-        let detail = place(.detail(7))
+        let detail = try place(.detail(7))
         try stack.push(detail)
 
         let popped = stack.pop()
@@ -71,7 +71,7 @@ extension `Navigation.Stack Tests`.`Navigation stacks preserve ordered placement
     @Test func `pop to an earlier placement discards everything above it`() throws {
         var place = Placer()
         var stack = Navigation.Stack<Screen>()
-        let list = place(.list)
+        let list = try place(.list)
         try stack.push(list)
         try stack.push(place(.detail(1)))
         try stack.push(place(.edit))
@@ -86,7 +86,7 @@ extension `Navigation.Stack Tests`.`Navigation stacks preserve ordered placement
         var place = Placer()
         var stack = Navigation.Stack<Screen>()
         try stack.push(place(.list))
-        let edit = place(.edit)
+        let edit = try place(.edit)
         try stack.push(edit)
 
         try stack.pop(to: edit.identity)
@@ -98,17 +98,21 @@ extension `Navigation.Stack Tests`.`Navigation stacks preserve ordered placement
     @Test func `contains and destination find a placement by identity`() throws {
         var place = Placer()
         var stack = Navigation.Stack<Screen>()
-        let detail = place(.detail(3))
+        let detail = try place(.detail(3))
         try stack.push(place(.list))
         try stack.push(detail)
 
         #expect(stack.contains(detail.identity))
         #expect(stack.destination(detail.identity) == detail)
+
+        let absent = try place(.edit).identity
+        #expect(!stack.contains(absent))
+        #expect(stack.destination(absent) == nil)
     }
 
     @Test func `the sequence initializer preserves bottom-to-top order`() throws {
         var place = Placer()
-        let placements = [place(.list), place(.detail(2)), place(.edit)]
+        let placements = try [place(.list), place(.detail(2)), place(.edit)]
 
         let stack = try Navigation.Stack(placements)
 
@@ -119,8 +123,8 @@ extension `Navigation.Stack Tests`.`Navigation stacks preserve ordered placement
     @Test func `the same destination visited twice yields two placements`() throws {
         var place = Placer()
         var stack = Navigation.Stack<Screen>()
-        let first = place(.detail(9))
-        let second = place(.detail(9))
+        let first = try place(.detail(9))
+        let second = try place(.detail(9))
         try stack.push(first)
         try stack.push(second)
 
@@ -134,7 +138,7 @@ extension `Navigation.Stack Tests`.`Navigation stacks preserve ordered placement
 
     @Test func `stacks are values with structural equality`() throws {
         var place = Placer()
-        let placements = [place(.list), place(.edit)]
+        let placements = try [place(.list), place(.edit)]
         let left = try Navigation.Stack(placements)
         var right = try Navigation.Stack(placements)
 
@@ -160,7 +164,7 @@ extension `Navigation.Stack Tests`.`Navigation stacks preserve ordered placement
     @Test func `pushing a duplicate identity throws and leaves the stack untouched`() throws {
         var place = Placer()
         var stack = Navigation.Stack<Screen>()
-        let list = place(.list)
+        let list = try place(.list)
         try stack.push(list)
         let clash = Navigation.Destination(identity: list.identity, value: Screen.edit)
 
@@ -177,7 +181,7 @@ extension `Navigation.Stack Tests`.`Navigation stacks preserve ordered placement
         var stack = Navigation.Stack<Screen>()
         try stack.push(place(.list))
         try stack.push(place(.edit))
-        let absent = place(.detail(0)).identity
+        let absent = try place(.detail(0)).identity
 
         #expect(throws: Navigation.Error.unknown(absent)) {
             try stack.pop(to: absent)
@@ -190,7 +194,7 @@ extension `Navigation.Stack Tests`.`Navigation stacks preserve ordered placement
         var place = Placer()
         var stack = Navigation.Stack<Screen>()
         try stack.push(place(.list))
-        let edit = place(.edit)
+        let edit = try place(.edit)
         try stack.push(edit)
         _ = stack.pop()
 
@@ -199,9 +203,9 @@ extension `Navigation.Stack Tests`.`Navigation stacks preserve ordered placement
         }
     }
 
-    @Test func `the sequence initializer rejects duplicate identities`() {
+    @Test func `the sequence initializer rejects duplicate identities`() throws {
         var place = Placer()
-        let list = place(.list)
+        let list = try place(.list)
         let clash = Navigation.Destination(identity: list.identity, value: Screen.edit)
 
         #expect(throws: Navigation.Error.duplicate(list.identity)) {
@@ -226,8 +230,8 @@ extension `Navigation.Stack Tests`.`Navigation stacks preserve ordered placement
     @Test func `modify changes the value in place and keeps the identity`() throws {
         var source = Navigation.Source(next: Navigation.Identity(10))
         var stack = Navigation.Stack<Screen>()
-        let first = stack.push(.detail(5), from: &source)
-        let second = stack.push(.detail(5), from: &source)
+        let first = try stack.push(.detail(5), from: &source)
+        let second = try stack.push(.detail(5), from: &source)
 
         let before = try stack.modify(first) { value in
             defer { value = .edit }
@@ -242,8 +246,8 @@ extension `Navigation.Stack Tests`.`Navigation stacks preserve ordered placement
     @Test func `modify by position changes only that placement`() throws {
         var source = Navigation.Source()
         var stack = Navigation.Stack<Screen>()
-        stack.push(.list, from: &source)
-        stack.push(.list, from: &source)
+        try stack.push(.list, from: &source)
+        try stack.push(.list, from: &source)
 
         try stack.modify(at: 1) { $0 = .edit }
 
@@ -254,9 +258,9 @@ extension `Navigation.Stack Tests`.`Navigation stacks preserve ordered placement
     @Test func `pop through removes the placement and all above it`() throws {
         var source = Navigation.Source()
         var stack = Navigation.Stack<Screen>()
-        stack.push(.list, from: &source)
-        let detail = stack.push(.detail(1), from: &source)
-        let edit = stack.push(.edit, from: &source)
+        try stack.push(.list, from: &source)
+        let detail = try stack.push(.detail(1), from: &source)
+        let edit = try stack.push(.edit, from: &source)
 
         let popped = try stack.pop(through: detail)
 
@@ -268,9 +272,9 @@ extension `Navigation.Stack Tests`.`Navigation stacks preserve ordered placement
 
     @Test func `replace says which placements left, stayed and came`() throws {
         var place = Placer()
-        let list = place(.list)
-        let detail = place(.detail(1))
-        let edit = place(.edit)
+        let list = try place(.list)
+        let detail = try place(.detail(1))
+        let edit = try place(.edit)
         var stack = try Navigation.Stack([list, detail])
         let changed = Navigation.Destination(identity: list.identity, value: Screen.detail(2))
 
@@ -293,8 +297,8 @@ extension `Navigation.Stack Tests`.`Navigation stacks preserve ordered placement
             Navigation.Destination(identity: Navigation.Identity(8), value: Screen.list)
         ])
 
-        #expect(stack.push(.edit, from: &source) == Navigation.Identity(7))
-        #expect(stack.push(.edit, from: &source) == Navigation.Identity(9))
+        #expect(try stack.push(.edit, from: &source) == Navigation.Identity(7))
+        #expect(try stack.push(.edit, from: &source) == Navigation.Identity(9))
         #expect(source.next == Navigation.Identity(10))
     }
 
@@ -310,7 +314,7 @@ extension `Navigation.Stack Tests`.`Navigation stacks preserve ordered placement
             let position = model.isEmpty ? nil : Int.random(in: model.indices, using: &random)
             switch (chosen, position) {
             case (0...2, _):
-                let identity = stack.push(.detail(step), from: &source)
+                let identity = try stack.push(.detail(step), from: &source)
                 model.append((identity: identity, value: .detail(step)))
 
             case (3, let position?):
@@ -330,7 +334,7 @@ extension `Navigation.Stack Tests`.`Navigation stacks preserve ordered placement
                 let old = model.map(\.identity)
                 var next = model.shuffled(using: &random)
                 next.removeLast(next.count / 3)
-                next.append((identity: source.mint(), value: .list))
+                next.append((identity: try source.mint(), value: .list))
                 let change = try stack.replace(
                     next.map { Navigation.Destination(identity: $0.identity, value: $0.value) }
                 )
@@ -353,7 +357,7 @@ extension `Navigation.Stack Tests`.`Navigation stacks preserve ordered placement
     @Test func `modifying or popping through an unknown identity throws and changes nothing`() throws {
         var source = Navigation.Source()
         var stack = Navigation.Stack<Screen>()
-        stack.push(.list, from: &source)
+        try stack.push(.list, from: &source)
         let before = stack
         let absent = Navigation.Identity(99)
 
@@ -366,7 +370,7 @@ extension `Navigation.Stack Tests`.`Navigation stacks preserve ordered placement
         #expect(stack == before)
     }
 
-    @Test func `an empty stack has no placement to modify or pop through`() {
+    @Test func `an empty stack has no placement to modify or pop through`() throws {
         var stack = Navigation.Stack<Screen>()
 
         #expect(throws: Navigation.Error.vacant(0)) {
@@ -381,7 +385,7 @@ extension `Navigation.Stack Tests`.`Navigation stacks preserve ordered placement
     func `modifying a position outside the stack throws`(position: Int) throws {
         var source = Navigation.Source()
         var stack = Navigation.Stack<Screen>()
-        stack.push(.list, from: &source)
+        try stack.push(.list, from: &source)
 
         #expect(throws: Navigation.Error.vacant(position)) {
             try stack.modify(at: position) { $0 = .edit }
@@ -391,7 +395,7 @@ extension `Navigation.Stack Tests`.`Navigation stacks preserve ordered placement
 
     @Test func `replacing with a duplicate identity throws and changes nothing`() throws {
         var place = Placer()
-        let list = place(.list)
+        let list = try place(.list)
         var stack = try Navigation.Stack([list])
 
         #expect(throws: Navigation.Error.duplicate(list.identity)) {
@@ -399,4 +403,29 @@ extension `Navigation.Stack Tests`.`Navigation stacks preserve ordered placement
         }
         #expect(Array(stack) == [list])
     }
+
+    @Test func `pushing a value from a spent source throws and leaves the stack untouched`() throws {
+        let last = Navigation.Destination(identity: Navigation.Identity(.max - 1), value: Screen.list)
+        var stack = try Navigation.Stack([last])
+        var source = Navigation.Source(next: last.identity)
+
+        #expect(throws: Navigation.Error.exhausted) {
+            try stack.push(.edit, from: &source)
+        }
+        #expect(Array(stack) == [last])
+    }
+
+    #if os(macOS) || os(Linux) || os(Windows)
+        @Test(.timeLimit(.minutes(1)))
+        func `reading a position outside the stack stops the program`() async {
+            await #expect(processExitsWith: .failure) {
+                let stack = try Navigation.Stack([Navigation.Destination(identity: Navigation.Identity(0), value: 0)])
+                _ = stack[stack.endIndex]
+            }
+            await #expect(processExitsWith: .failure) {
+                let stack = try Navigation.Stack([Navigation.Destination(identity: Navigation.Identity(0), value: 0)])
+                _ = stack[stack.startIndex - 1]
+            }
+        }
+    #endif
 }

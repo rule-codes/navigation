@@ -11,5 +11,7 @@ extension Navigation {
         case occupied(Navigation.Presentation.Mode)
 
         case repeated(Navigation.Role)
+
+        case exhausted
     }
 }

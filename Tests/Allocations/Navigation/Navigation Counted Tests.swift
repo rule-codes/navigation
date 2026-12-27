@@ -66,13 +66,13 @@
         }
 
         @Test
-        func `Navigation.Stack.push(_:from:)`() {
+        func `Navigation.Stack.push(_:from:)`() throws {
             var stack = Navigation.Stack<Int>()
             var source = Navigation.Source()
-            stack.push(1, from: &source)
+            try stack.push(1, from: &source)
             _ = stack.pop()
             Self.record("Navigation.Stack.push(_:from:)", expected: 0) {
-                Benchmark.consume(stack.push(2, from: &source))
+                do { Benchmark.consume(try stack.push(2, from: &source)) } catch {}
                 Benchmark.consume(stack.pop())
             }
         }
@@ -105,6 +105,16 @@
         func `Navigation.Dialog.init(_:title:message:buttons:)`() {
             Self.record("Navigation.Dialog.init(_:title:message:buttons:)", expected: 0) {
                 do { Benchmark.consume(try Navigation.Dialog(.alert, title: 0, buttons: Self.buttons)) } catch {}
+            }
+        }
+
+        static let next = CollectionOfOne(Self.second)
+
+        @Test
+        func `Navigation.Stack.replace(_:)`() {
+            Self.record("Navigation.Stack.replace(_:)", expected: 3) {
+                var stack = Self.held
+                do { Benchmark.consume(try stack.replace(Self.next)) } catch {}
             }
         }
 
