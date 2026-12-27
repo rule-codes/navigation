@@ -11,6 +11,10 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.package(url: "https://github.com/rule-codes/navigation", branch: "main")`
 - `.product(name: "Navigation", package: "navigation")`
 
+Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
+
+`.product(name: "Tagged", package: "swift-tagged", moduleAliases: ["Tagged": "PointFreeTagged"])`
+
 ## Products
 
 - `Navigation` (library)
@@ -40,5 +44,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Navigation.Role` (enum)
 - `Navigation.Source` (struct)
 - `Navigation.Stack` (struct)
+- `Navigation.Stack.Change` (struct)
 - `Navigation.Stack.Element` (typealias)
 - `Navigation.Stack.Index` (typealias)
