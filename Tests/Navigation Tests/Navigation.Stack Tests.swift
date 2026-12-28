@@ -1,4 +1,5 @@
 import Navigation
+import Random
 import Testing
 
 enum `Navigation.Stack Tests` {}
@@ -214,18 +215,6 @@ extension `Navigation.Stack Tests`.`Navigation stacks preserve ordered placement
     }
 }
 
-private struct Seeded: Swift.RandomNumberGenerator {
-    var state: UInt64
-
-    mutating func next() -> UInt64 {
-        state &+= 0x9E37_79B9_7F4A_7C15
-        var mixed = state
-        mixed = (mixed ^ (mixed >> 30)) &* 0xBF58_476D_1CE4_E5B9
-        mixed = (mixed ^ (mixed >> 27)) &* 0x94D0_49BB_1331_11EB
-        return mixed ^ (mixed >> 31)
-    }
-}
-
 extension `Navigation.Stack Tests`.`Navigation stacks preserve ordered placements with unique identities`.`Navigation stack operations preserve placement order and structural equality` {
     @Test func `modify changes the value in place and keeps the identity`() throws {
         var source = Navigation.Source(next: Navigation.Identity(10))
@@ -304,7 +293,7 @@ extension `Navigation.Stack Tests`.`Navigation stacks preserve ordered placement
 
     @Test(arguments: [UInt64(1), 2, 3, 4, 5])
     func `random runs agree with an array of pairs`(seed: UInt64) throws {
-        var random = Seeded(state: seed)
+        var random = Random.Splitmix64(seed: seed)
         var source = Navigation.Source()
         var stack = Navigation.Stack<Screen>()
         var model: [(identity: Navigation.Identity, value: Screen)] = []

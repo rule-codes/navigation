@@ -18,7 +18,8 @@ let package = Package(
         .package(
             url: "https://github.com/rule-codes/tagged",
             branch: "main"
-        )
+        ),
+        .package(url: "https://github.com/rule-codes/random", branch: "main"),
     ],
     targets: [
         .target(
@@ -32,7 +33,8 @@ let package = Package(
         .testTarget(
             name: "Navigation Tests",
             dependencies: [
-                .target(name: "Navigation")
+                .target(name: "Navigation"),
+                .product(name: "Random", package: "random"),
             ],
             path: "Tests/Navigation Tests"
         ),
