@@ -1,5 +1,6 @@
 import Navigation
 import Random
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 enum `Navigation.Stack Tests` {}
@@ -405,7 +406,7 @@ extension `Navigation.Stack Tests`.`Navigation stacks preserve ordered placement
     }
 
     #if os(macOS) || os(Linux) || os(Windows)
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `reading a position outside the stack stops the program`() async {
             await #expect(processExitsWith: .failure) {
                 let stack = try Navigation.Stack([Navigation.Destination(identity: Navigation.Identity(0), value: 0)])
